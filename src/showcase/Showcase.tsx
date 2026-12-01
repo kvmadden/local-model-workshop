@@ -57,19 +57,8 @@ const Value = ({ value }: { value: FieldValue }) => (
   </span>
 );
 
-// Ten monospace characters fit the card: 0.6em each, so 6em must stay inside the card's width.
-const HERO_TEXT = 'text-[clamp(18px,13cqi,40px)] leading-tight';
-
-const BigMark = ({ ok }: { ok: boolean }) =>
-  ok ? (
-    <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-emerald-950/80 text-emerald-400" role="img" aria-label="matches">
-      <Check className="w-6 h-6" strokeWidth={3} />
-    </span>
-  ) : (
-    <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-rose-500 text-white" role="img" aria-label="does not match">
-      <X className="w-6 h-6" strokeWidth={3} />
-    </span>
-  );
+// The longest schedule label, once_daily, is about 5em wide in the UI font, so 19cqi keeps it inside the card.
+const HERO_TEXT = 'text-[clamp(20px,19cqi,44px)] leading-none font-semibold tracking-tight whitespace-nowrap';
 
 const Tally = ({ right }: { right: number }) => (
   <div className="flex items-center gap-2 shrink-0">
@@ -235,7 +224,7 @@ export function Showcase() {
           {!showAll && (
             <>
               <div className="grid grid-cols-6 gap-3 flex-1 min-h-0">
-                <div className="[container-type:inline-size] rounded-2xl bg-indigo-950/60 border border-indigo-800/60 p-5 flex flex-col justify-between min-w-0">
+                <div className="[container-type:inline-size] rounded-2xl bg-indigo-950/60 border border-indigo-800/60 p-4 xl:p-5 flex flex-col justify-between min-w-0">
                   <div>
                     <div className="flex items-center gap-2 text-sm font-bold text-indigo-200">
                       <KeyRound className="w-4 h-4" /> Fixed answer
@@ -243,20 +232,25 @@ export function Showcase() {
                     <div className="text-xs text-indigo-300/70 mt-0.5">{convention === 'bedtime-prn-is-once-daily' ? 'Gold label as written' : 'With the bedtime ruling'}</div>
                   </div>
                   <div>
-                    <div className={`font-mono ${HERO_TEXT} font-semibold whitespace-nowrap ${gold.frequency.empty ? 'italic text-indigo-300/70' : 'text-white'}`}>{gold.frequency.text}</div>
-                    <div className="mt-2 text-sm text-indigo-300/80 truncate">Scored against</div>
+                    <div className={`${HERO_TEXT} ${gold.frequency.empty ? 'italic text-indigo-300/70' : 'text-white'}`}>{gold.frequency.text}</div>
+                    <div className="mt-3 min-h-[28px] flex items-center text-sm text-indigo-300/80 truncate">Scored against</div>
                   </div>
-                  <div className="h-10" aria-hidden="true" />
+                  <div className="text-xs leading-5 text-indigo-300/70">
+                    <div className="h-6 flex items-end">6 fields per line</div>
+                    <div>Every field right, on</div>
+                    <div className="h-6 flex items-center">25 · 12 lines</div>
+                  </div>
                 </div>
                 {COLUMN_READERS.map((r) => {
                   const s = scored.get(r.key)!;
                   const ok = s.marks.frequency;
+                  const b = band.find((x) => x.reader.key === r.key)!;
                   return (
                     <div
                       key={r.key}
                       data-testid={`hero-${r.key}`}
                       data-match={ok ? 'yes' : 'no'}
-                      className={`[container-type:inline-size] rounded-2xl p-5 flex flex-col justify-between min-w-0 border ${
+                      className={`[container-type:inline-size] rounded-2xl p-4 xl:p-5 flex flex-col justify-between min-w-0 border ${
                         ok ? 'bg-slate-950/40 border-slate-800' : 'bg-rose-950/60 border-rose-500/60'
                       }`}
                     >
@@ -267,30 +261,23 @@ export function Showcase() {
                         </div>
                       </div>
                       <div>
-                        <div className={`font-mono ${HERO_TEXT} font-semibold whitespace-nowrap ${s.values.frequency.empty ? 'italic text-slate-500' : 'text-slate-100'}`}>
-                          {s.values.frequency.text}
+                        <div className={`${HERO_TEXT} ${s.values.frequency.empty ? 'italic text-slate-500' : 'text-slate-100'}`}>{s.values.frequency.text}</div>
+                        <div className={`mt-3 flex items-center gap-2 text-sm font-semibold ${ok ? 'text-emerald-400' : 'text-rose-300'}`}>
+                          <Mark ok={ok} /> {ok ? 'Matches' : 'Differs'}
                         </div>
-                        <div className={`mt-2 text-sm ${ok ? 'text-emerald-400' : 'text-rose-300'}`}>{ok ? 'Matches' : 'Differs'}</div>
                       </div>
-                      <BigMark ok={ok} />
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="grid grid-cols-6 gap-3 shrink-0 border-t border-slate-800 pt-3">
-                <div className="px-5 text-xs leading-6 text-slate-400">
-                  <div>Fields right on this line</div>
-                  <div>Every field right, 25 · 12 lines</div>
-                </div>
-                {COLUMN_READERS.map((r) => {
-                  const b = band.find((x) => x.reader.key === r.key)!;
-                  return (
-                    <div key={r.key} className="px-5 font-mono text-[16px] leading-6 font-semibold">
-                      <div className={scored.get(r.key)!.right === 6 ? 'text-slate-100' : 'text-rose-300'}>{scored.get(r.key)!.right}/6</div>
-                      <div>
-                        <Score n={b.dev25} of={25} />
-                        <span className="text-slate-600"> · </span>
-                        <Score n={b.t12} of={12} />
+                      <div className="text-xs leading-5 text-slate-400">
+                        <div className="h-6 flex items-end gap-1.5">
+                          <span className={`font-mono text-[15px] font-semibold ${s.right === 6 ? 'text-slate-100' : 'text-rose-300'}`}>{s.right}/6</span> fields on this line
+                        </div>
+                        <div>Every field right</div>
+                        <div className="h-6 flex items-center">
+                          <span className="font-mono text-[15px] font-semibold whitespace-nowrap">
+                            <Score n={b.dev25} of={25} />
+                            <span className="text-slate-600"> · </span>
+                            <Score n={b.t12} of={12} />
+                          </span>
+                        </div>
                       </div>
                     </div>
                   );
