@@ -57,6 +57,20 @@ const Value = ({ value }: { value: FieldValue }) => (
   </span>
 );
 
+// Ten monospace characters fit the card: 0.6em each, so 6em must stay inside the card's width.
+const HERO_TEXT = 'text-[clamp(18px,13cqi,40px)] leading-tight';
+
+const BigMark = ({ ok }: { ok: boolean }) =>
+  ok ? (
+    <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-emerald-950/80 text-emerald-400" role="img" aria-label="matches">
+      <Check className="w-6 h-6" strokeWidth={3} />
+    </span>
+  ) : (
+    <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-rose-500 text-white" role="img" aria-label="does not match">
+      <X className="w-6 h-6" strokeWidth={3} />
+    </span>
+  );
+
 const Tally = ({ right }: { right: number }) => (
   <div className="flex items-center gap-2 shrink-0">
     <div className="flex gap-1" aria-hidden="true">
@@ -71,6 +85,7 @@ const Tally = ({ right }: { right: number }) => (
 export function Showcase() {
   const [lineId, setLineId] = useState(DEFAULT_LINE);
   const [convention, setConvention] = useState<Convention>('bedtime-prn-is-once-daily');
+  const [showAll, setShowAll] = useState(false);
 
   const line = LINES.find((l) => l.id === lineId)!;
   const gold = goldValues(line.gold, convention);
@@ -171,38 +186,128 @@ export function Showcase() {
                 {verdict(lineId, convention, scored)}
               </p>
             </div>
-            <div className="hidden lg:flex flex-col gap-3 shrink-0 w-[420px]">
+            <div className="hidden lg:flex flex-col items-end gap-2 shrink-0 w-[440px]">
               {ruleToggle(false)}
-              <div className="flex gap-1.5" role="group" aria-label="Instruction lines">
-                {LINES.map((l) => {
-                  const active = l.id === lineId;
-                  return (
-                    <button
-                      key={l.id}
-                      type="button"
-                      onClick={() => setLineId(l.id)}
-                      aria-pressed={active}
-                      aria-label={`Line ${l.id}${disagree.has(l.id) ? ', readers disagree' : ''}`}
-                      className={`relative flex-1 min-h-[44px] min-w-0 rounded-lg font-mono text-[11px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 ${
-                        active ? 'bg-indigo-600 text-white' : 'bg-slate-950 border border-slate-800 text-slate-400 hover:bg-slate-800'
-                      }`}
-                    >
-                      {l.id.slice(1)}
-                      {disagree.has(l.id) && <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-rose-400" aria-hidden="true" />}
-                    </button>
-                  );
-                })}
-              </div>
+              <p className="text-xs text-slate-500">This rule decides the schedule on bedtime as-needed lines.</p>
             </div>
           </div>
         </div>
 
-        {/* Desktop: every field */}
+        {/* Desktop: the one row that decides this line */}
+        <div className="hidden lg:flex flex-1 min-h-0 flex-col px-6 py-4 gap-3">
+          <div className="flex items-center justify-between gap-4 shrink-0">
+            <div className="flex items-baseline gap-3">
+              <span className="text-base font-bold text-slate-100">{showAll ? 'All six fields' : FIELD_LABELS.frequency.label}</span>
+              {!showAll && <span className="font-mono text-xs text-slate-500">frequency</span>}
+            </div>
+            <div className="flex items-center gap-1" role="group" aria-label="Instruction lines">
+              <span className="text-xs text-slate-500 mr-2">Line</span>
+              {LINES.map((l) => {
+                const active = l.id === lineId;
+                return (
+                  <button
+                    key={l.id}
+                    type="button"
+                    onClick={() => setLineId(l.id)}
+                    aria-pressed={active}
+                    aria-label={`Line ${l.id}${disagree.has(l.id) ? ', readers disagree' : ''}`}
+                    className={`relative w-[44px] min-h-[44px] rounded-lg font-mono text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 ${
+                      active ? 'bg-slate-800 text-slate-100 font-semibold' : 'text-slate-500 hover:text-slate-200 hover:bg-slate-800/60'
+                    }`}
+                  >
+                    {l.id.slice(1)}
+                    {disagree.has(l.id) && <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-rose-400" aria-hidden="true" />}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                data-testid="show-all-fields"
+                onClick={() => setShowAll((v) => !v)}
+                aria-expanded={showAll}
+                className="ml-3 min-h-[44px] px-4 rounded-lg border border-slate-700 bg-slate-800 text-sm text-slate-100 hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
+              >
+                {showAll ? 'Show the schedule only' : 'Show all fields'}
+              </button>
+            </div>
+          </div>
+
+          {!showAll && (
+            <>
+              <div className="grid grid-cols-6 gap-3 flex-1 min-h-0">
+                <div className="[container-type:inline-size] rounded-2xl bg-indigo-950/60 border border-indigo-800/60 p-5 flex flex-col justify-between min-w-0">
+                  <div>
+                    <div className="flex items-center gap-2 text-sm font-bold text-indigo-200">
+                      <KeyRound className="w-4 h-4" /> Fixed answer
+                    </div>
+                    <div className="text-xs text-indigo-300/70 mt-0.5">{convention === 'bedtime-prn-is-once-daily' ? 'Gold label as written' : 'With the bedtime ruling'}</div>
+                  </div>
+                  <div>
+                    <div className={`font-mono ${HERO_TEXT} font-semibold whitespace-nowrap ${gold.frequency.empty ? 'italic text-indigo-300/70' : 'text-white'}`}>{gold.frequency.text}</div>
+                    <div className="mt-2 text-sm text-indigo-300/80 truncate">Scored against</div>
+                  </div>
+                  <div className="h-10" aria-hidden="true" />
+                </div>
+                {COLUMN_READERS.map((r) => {
+                  const s = scored.get(r.key)!;
+                  const ok = s.marks.frequency;
+                  return (
+                    <div
+                      key={r.key}
+                      data-testid={`hero-${r.key}`}
+                      data-match={ok ? 'yes' : 'no'}
+                      className={`[container-type:inline-size] rounded-2xl p-5 flex flex-col justify-between min-w-0 border ${
+                        ok ? 'bg-slate-950/40 border-slate-800' : 'bg-rose-950/60 border-rose-500/60'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-slate-100 truncate">{r.name}</div>
+                        <div className={`text-xs mt-0.5 ${r.kind === 'model' ? 'text-indigo-300/80' : r.kind === 'rules' ? 'text-emerald-400/90' : 'text-slate-500'}`}>
+                          {KIND_LABEL[r.kind]}
+                        </div>
+                      </div>
+                      <div>
+                        <div className={`font-mono ${HERO_TEXT} font-semibold whitespace-nowrap ${s.values.frequency.empty ? 'italic text-slate-500' : 'text-slate-100'}`}>
+                          {s.values.frequency.text}
+                        </div>
+                        <div className={`mt-2 text-sm ${ok ? 'text-emerald-400' : 'text-rose-300'}`}>{ok ? 'Matches' : 'Differs'}</div>
+                      </div>
+                      <BigMark ok={ok} />
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="grid grid-cols-6 gap-3 shrink-0 border-t border-slate-800 pt-3">
+                <div className="px-5 text-xs leading-6 text-slate-400">
+                  <div>Fields right on this line</div>
+                  <div>Every field right, 25 · 12 lines</div>
+                </div>
+                {COLUMN_READERS.map((r) => {
+                  const b = band.find((x) => x.reader.key === r.key)!;
+                  return (
+                    <div key={r.key} className="px-5 font-mono text-[16px] leading-6 font-semibold">
+                      <div className={scored.get(r.key)!.right === 6 ? 'text-slate-100' : 'text-rose-300'}>{scored.get(r.key)!.right}/6</div>
+                      <div>
+                        <Score n={b.dev25} of={25} />
+                        <span className="text-slate-600"> · </span>
+                        <Score n={b.t12} of={12} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="shrink-0 px-5 text-xs text-slate-500">
+                Echo control, which repeats the prompt back, gets <span className="font-mono text-rose-300">0/25 · 0/12</span>. Temperature 0, JSON schema, recorded runs only.
+              </p>
+            </>
+          )}
+
+          {showAll && (
         <div
           data-testid="showcase-grid"
           role="table"
           aria-label="Field by field comparison"
-          className="hidden lg:grid flex-1 min-h-0 grid-cols-[minmax(130px,0.75fr)_repeat(6,minmax(0,1fr))] grid-rows-[auto_repeat(6,minmax(0,1fr))_auto]"
+          className="grid flex-1 min-h-0 -mx-6 -mb-4 border-t border-slate-800 grid-cols-[minmax(130px,0.75fr)_repeat(6,minmax(0,1fr))] grid-rows-[auto_repeat(6,minmax(0,1fr))_auto]"
         >
           <div className="px-5 py-3 flex items-end">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Field</span>
@@ -235,6 +340,8 @@ export function Showcase() {
               <Tally right={scored.get(r.key)!.right} />
             </div>
           ))}
+        </div>
+          )}
         </div>
 
         {/* Phone: the one field that decides this line */}
@@ -269,29 +376,7 @@ export function Showcase() {
         </div>
       </main>
 
-      {/* Recorded scores, one strip */}
       <p className="lg:hidden shrink-0 text-center text-[11px] text-slate-500">Development data · no model chosen · not for patient care</p>
-
-      <footer className="hidden lg:block shrink-0 rounded-2xl border border-slate-800 bg-slate-900 px-4 py-3 lg:px-6">
-        <div className="flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-6">
-          <div className="shrink-0">
-            <div className="text-[13px] font-bold text-slate-100">Every field right</div>
-            <div className="text-[11px] text-slate-500">25 dev lines · 12 template lines</div>
-          </div>
-          <div className="grid grid-cols-3 lg:grid-cols-6 gap-x-3 gap-y-1.5 flex-1 min-w-0">
-            {band.map(({ reader, dev25, t12 }) => (
-              <div key={reader.key} className="min-w-0">
-                <div className="text-[11px] lg:text-xs text-slate-400 truncate">{reader.name}</div>
-                <div className="font-mono text-[13px] lg:text-[15px] font-semibold">
-                  <Score n={dev25} of={25} />
-                  <span className="text-slate-600"> · </span>
-                  <Score n={t12} of={12} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
