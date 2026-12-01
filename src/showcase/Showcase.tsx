@@ -249,12 +249,12 @@ export function Showcase() {
             </span>
             <span className={`font-mono text-[15px] font-semibold ${gold[focus].empty ? 'italic text-indigo-300/70' : 'text-indigo-100'}`}>{gold[focus].text}</span>
           </div>
-          <ul className="flex-1 flex flex-col justify-center gap-2">
+          <ul className="flex-1 min-h-0 flex flex-col justify-center gap-2">
             {COLUMN_READERS.map((r) => {
               const s = scored.get(r.key)!;
               const ok = s.marks[focus];
               return (
-                <li key={r.key} className={`flex items-center gap-3 min-h-[60px] px-3 rounded-lg ${ok ? '' : 'bg-rose-950/60 ring-1 ring-inset ring-rose-500/40'}`}>
+                <li key={r.key} className={`flex-1 flex items-center gap-3 min-h-[44px] max-h-[60px] px-3 rounded-lg ${ok ? '' : 'bg-rose-950/60 ring-1 ring-inset ring-rose-500/40'}`}>
                   <span className="w-[104px] shrink-0 text-[13px] font-semibold text-slate-200 truncate">{r.name}</span>
                   <span className="flex-1 min-w-0 flex items-center gap-2">
                     <Mark ok={ok} />
