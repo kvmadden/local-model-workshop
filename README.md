@@ -154,4 +154,4 @@ The historical documents ([docs/ORIGINAL-EVALUATION.md](docs/ORIGINAL-EVALUATION
 
 Kevin Madden, PharmD, designed the workshop, the task and the schema review. AI coding tools wrote much of the code, tests and documentation, and this revision followed a review by four model families ([docs/HOW-BUILT.md](docs/HOW-BUILT.md)).
 
-MIT, Copyright (c) 2026 Kevin Madden. The eval lines are synthetic. The audit excerpts are public openFDA label text with no patient data.
+Copyright Kevin Madden. All rights reserved. Shared for viewing as portfolio work. No license is granted to use, copy or modify. The eval lines are synthetic. The audit excerpts are public openFDA label text with no patient data.
