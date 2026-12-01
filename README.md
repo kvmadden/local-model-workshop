@@ -24,6 +24,10 @@ On 37 short, clean synthetic medication lines, three local models (20.9B to 31.7
 
 ![Every field right on the two development sets, with the rules parser](docs/media/results.png)
 
+**See one line side by side.** Run `npm run dev` and open the address with `?showcase=1`. It shows the recorded replies to one fictional line, field by field against the fixed answer, scored in the browser by scorer v3. Switch to the bedtime ruling and the ranking flips. `node scripts/capture-showcase.mjs` redraws the captures.
+
+![The showcase: one fictional line, three local models, the rules parser and the copy control against the fixed answer](docs/media/showcase-1600x1000@2x.png)
+
 Full tables, intervals, the per-field floor, every miss, the latency facts and the sensitivity of the pick: [docs/DEVELOPMENT-RESULTS.md](docs/DEVELOPMENT-RESULTS.md).
 
 ## The pharmacist's contribution
