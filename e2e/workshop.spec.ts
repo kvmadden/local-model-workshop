@@ -21,6 +21,17 @@ test.describe('Explore, compare and chain small local models E2E Suite', () => {
      ========================================================================== */
   test.describe('Tier 1: Core Layout & Navigation', () => {
 
+    test('the Whisper setup path stays inside its catalog row on phones', async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const row = page.getByTestId('detector-catalog-status-whisper-large-v3');
+      const setup = page.getByTestId('no-ollama-path-detector-whisper-large-v3');
+      await expect(setup).toContainText('MacWhisper');
+      const bounds = await row.boundingBox();
+      const label = await setup.boundingBox();
+      expect(label!.x + label!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    });
+
     test('T1-01: Main header renders title, tagline, and navigation bar', async ({ page }) => {
       // Assert Header
       const header = page.locator('[data-testid="workshop-header"]');

@@ -109,7 +109,7 @@ export const OllamaDetector: React.FC = () => {
               <div
                 key={catModel.id}
                 data-testid={`detector-catalog-status-${catModel.id}`}
-                className="flex items-center justify-between p-2.5 bg-slate-950/60 rounded-xl border border-slate-800 text-xs gap-2"
+                className="flex flex-wrap items-center justify-between p-2.5 bg-slate-950/60 rounded-xl border border-slate-800 text-xs gap-2"
               >
                 <div className="min-w-0">
                   <div className="font-semibold text-slate-200 truncate">{catModel.name}</div>
@@ -134,7 +134,7 @@ export const OllamaDetector: React.FC = () => {
                     🟢 Installed in Ollama
                   </span>
                 ) : (
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex max-w-full flex-wrap items-center gap-1">
                     <span
                       data-testid={`status-badge-available-${catModel.id}`}
                       className="text-[10px] font-semibold text-slate-400 bg-slate-900 border border-slate-800 px-1.5 py-0.5 rounded"
