@@ -100,6 +100,14 @@ Scoring uses scorer v3 (`src/eval/sigScoreV3.ts`):
 
 The scorers that produced the committed verdicts are kept, and a test re-derives every stored verdict from the saved replies. Scorer v3 gives the same verdicts on every saved split-format reply, and the same drug and dose verdicts on every first-format reply.
 
+### Paired model comparison and inter-rater statistics
+
+`src/lib/evalStats.ts` provides pure statistical helpers for comparing models and labelers on identical synthetic instruction sets:
+
+- **Paired exact McNemar test (`pairedMcNemarTest`, `contingencyFromPairedVerdicts`).** Evaluates two-sided exact binomial p-values and Lancaster mid-p values on discordant item pairs (`b` versus `c`) computed in log-gamma space so paired comparisons remain exact across small or large benchmark suites.
+- **Wilson score confidence intervals (`wilsonConfidenceInterval`).** Computes bounded binomial intervals that remain non-degenerate at `0%` and `100%` accuracy instead of collapsing like naive Wald intervals.
+- **Cohen's kappa and PABAK (`cohensKappa`, `cohensKappaFromPairs`).** Computes nominal inter-rater reliability (`κ`) alongside Byrt-Bishop-Carlin prevalence and bias indices and Prevalence-and-Bias-Adjusted Kappa (`PABAK`) so high-prevalence clinical agreement is not distorted by marginal skew.
+
 ## The extraction audit on public label text
 
 A second, unfinished benchmark extracts literal mentions (drug, dose, schedule, timing, as-needed use, reason) from 30 unchanged openFDA dosage sections and 12 synthetic challenge lines, with source and CC0 rights records for each excerpt. Its state:
