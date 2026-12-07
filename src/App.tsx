@@ -237,7 +237,7 @@ export function App({ initialTab = 'builder' }: { initialTab?: TabType } = {}) {
       </ErrorBoundary>
 
       <footer className="border-t border-slate-900 bg-slate-950 py-4 px-6 text-center text-xs text-slate-400">
-        Local Model Workshop &bull; All rights reserved &bull; Public label excerpts and synthetic examples, see source licenses
+        Local AI Model Tester &bull; All rights reserved &bull; Public label excerpts and synthetic examples, see source licenses
       </footer>
     </div>
   );

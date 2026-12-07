@@ -26,7 +26,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange }) => {
               data-testid="workshop-title"
               className="text-xl font-bold tracking-tight text-slate-100 flex items-center gap-2"
             >
-              Local Model Workshop
+              Local AI Model Tester
             </h1>
             <p
               data-testid="workshop-subtitle"

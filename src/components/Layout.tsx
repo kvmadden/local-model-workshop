@@ -35,7 +35,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, flowStatus = 'idle' })
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-tight text-slate-100 flex items-center gap-2">
-                Local Model Workshop
+                Local AI Model Tester
               </h1>
               <p className="text-xs text-slate-400">Client-Side Linear Model Orchestration</p>
             </div>
@@ -62,7 +62,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, flowStatus = 'idle' })
       </main>
 
       <footer className="border-t border-slate-900 bg-slate-950 py-4 px-6 text-center text-xs text-slate-400">
-        Local Model Workshop &bull; Flow engine
+        Local AI Model Tester &bull; Flow engine
       </footer>
     </div>
   );

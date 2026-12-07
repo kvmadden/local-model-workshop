@@ -87,7 +87,7 @@ describe('Workshop component unit tests', () => {
       await renderComponent(<Header activeTab="wizard" onTabChange={handleTabChange} />);
 
       expect(getByTestId('workshop-header')).not.toBeNull();
-      expect(getByTestId('workshop-title')?.textContent).toContain('Local Model Workshop');
+      expect(getByTestId('workshop-title')?.textContent).toContain('Local AI Model Tester');
       expect(getByTestId('workshop-subtitle')?.textContent).toContain('Explore, compare and chain');
       expect(getByTestId('tab-task-wizard')).not.toBeNull();
       expect(getByTestId('tab-model-catalog')).not.toBeNull();

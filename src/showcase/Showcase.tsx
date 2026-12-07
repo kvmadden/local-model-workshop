@@ -137,7 +137,7 @@ export function Showcase() {
             <Sparkles className="w-5 h-5 lg:w-6 lg:h-6" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-[17px] sm:text-lg lg:text-xl font-bold tracking-tight text-slate-100 truncate">Local Model Workshop</h1>
+            <h1 className="text-[17px] sm:text-lg lg:text-xl font-bold tracking-tight text-slate-100 truncate">Local AI Model Tester</h1>
             <p className="hidden lg:block text-xs text-slate-400 font-medium">Recorded runs on fictional medication instructions</p>
           </div>
         </div>
