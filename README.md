@@ -1,6 +1,6 @@
-# Local model workshop
+# Local AI Model Tester
 
-Local Model Workshop lets developers chain prompts in a browser on their own Mac and compare local models using a command-line evaluation on synthetic medication instructions.
+Local AI Model Tester lets developers chain prompts in a browser on their own Mac and compare local models using a command-line evaluation on synthetic medication instructions.
 
 [Try the interactive case study](https://kvmadden.com/projects/local-model-workshop/#try).
 

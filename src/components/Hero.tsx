@@ -14,7 +14,7 @@ export const Hero: React.FC = () => {
       <div className="relative z-10 max-w-4xl space-y-4">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-indigo-950/80 border border-indigo-700/60 rounded-full text-indigo-300 text-xs font-semibold shadow-sm">
           <Sparkles className="w-4 h-4 text-indigo-400" />
-          <span>Local Model Workshop</span>
+          <span>Local AI Model Tester</span>
         </div>
 
         <h2
