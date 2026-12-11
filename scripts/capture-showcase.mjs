@@ -1,10 +1,25 @@
 // Captures the showcase view (`/?showcase=1`) at three viewports into docs/media.
-// Start the app first (`npm run dev`), then run `node scripts/capture-showcase.mjs`.
-// SHOWCASE_URL overrides the address. Fails if any viewport scrolls sideways or, at the sizes
-// that must fit on one screen, scrolls down.
+// Run `npm ci`, `npx playwright install chromium`, then `npm run capture:showcase`.
+// The script starts its own Vite server on a free loopback port and stops it when done.
+// SHOWCASE_URL points it at a server you already run instead. Fails if any viewport scrolls
+// sideways or, at the sizes that must fit on one screen, scrolls down.
 import { chromium } from '@playwright/test';
+import { createServer as createNetServer } from 'node:net';
+import { createServer } from 'vite';
 
-const base = process.env.SHOWCASE_URL ?? 'http://127.0.0.1:5176/?showcase=1';
+// Vite reads port 0 as "use the default", so ask the OS for a free loopback port first.
+const freePort = () => new Promise((resolve, reject) => {
+  const probe = createNetServer().once('error', reject);
+  probe.listen(0, '127.0.0.1', () => { const { port } = probe.address(); probe.close(() => resolve(port)); });
+});
+
+let server;
+let base = process.env.SHOWCASE_URL;
+if (!base) {
+  server = await createServer({ server: { host: '127.0.0.1', port: await freePort(), strictPort: true }, logLevel: 'error' });
+  await server.listen();
+  base = `http://127.0.0.1:${server.httpServer.address().port}/?showcase=1`;
+}
 const shots = [
   { width: 1600, height: 1000, file: 'docs/media/showcase-1600x1000@2x.png', fitHeight: true },
   { width: 1440, height: 900, file: 'docs/media/showcase-1440x900@2x.png', fitHeight: true },
@@ -42,6 +57,7 @@ try {
   }
 } finally {
   await browser.close();
+  await server?.close();
 }
 if (failed) {
   console.error('A viewport scrolls or clips its content.');

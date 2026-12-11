@@ -24,7 +24,15 @@ On 37 short, clean synthetic medication lines, three local models (20.9B to 31.7
 
 ![Every field right on the two development sets, with the rules parser](docs/media/results.png)
 
-**See one line side by side.** Run `npm run dev` and open the address with `?showcase=1`. It shows the recorded replies to one fictional line, field by field against the fixed answer, scored in the browser by scorer v3. Switch to the bedtime ruling and the ranking flips. `node scripts/capture-showcase.mjs` redraws the captures.
+**See one line side by side.** Run `npm run dev` and open the address with `?showcase=1`. It shows the recorded replies to one fictional line, field by field against the fixed answer, scored in the browser by scorer v3. Switch to the bedtime ruling and the ranking flips. To redraw the captures, run this from a clean clone:
+
+```sh
+npm ci
+npx playwright install chromium
+npm run capture:showcase
+```
+
+`npm ci` installs the pinned `@playwright/test` from the lockfile. No `NODE_PATH` or sibling checkout is needed. The script starts its own Vite server on a free loopback port, writes three PNGs to `docs/media/`, and exits 1 if any of 1600x1000, 1440x900 or 390x844 scrolls or clips a panel. Set `SHOWCASE_URL` to capture a server you already run. CI runs the same check after the browser tests.
 
 ![The showcase: one fictional line, three local models, the rules parser and the copy control against the fixed answer](docs/media/showcase-1600x1000@2x.png)
 

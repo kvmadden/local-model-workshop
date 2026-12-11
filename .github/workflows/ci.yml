@@ -31,6 +31,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser tests (hermetic, no Ollama)
         run: npm run test:e2e -- --workers=2
+      - name: Showcase fits one screen at 1600x1000, 1440x900 and 390x844
+        run: npm run capture:showcase
       - name: Keep the browser report when a test fails
         if: failure()
         uses: actions/upload-artifact@v4
