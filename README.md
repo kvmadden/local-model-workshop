@@ -4,6 +4,8 @@ Local AI Model Tester lets developers chain prompts in a browser on their own Ma
 
 [Try the interactive case study](https://kvmadden.com/projects/local-model-workshop/#try).
 
+The evidence comes from three distinct groups. The 25 development lines and 12 template lines support the recorded comparisons below. The locked 455-line synthetic blind set has no published scored comparison yet. The separate extraction audit uses public drug-label excerpts and synthetic challenges, with draft reference labels and incomplete model runs. None of these results establishes accuracy for patient care.
+
 **Run locally.** Run `npm ci` and `npm run dev`, then open the address Vite prints. The app starts in mock mode. Run `npm run eval:baselines` to score the baselines without a local model.
 
 [![CI](https://github.com/kvmadden/local-model-workshop/actions/workflows/ci.yml/badge.svg)](https://github.com/kvmadden/local-model-workshop/actions/workflows/ci.yml)
@@ -148,7 +150,7 @@ CI runs the unit tests, the build, the offline audit check, a baselines run and 
 
 ## Limits
 
-- **Small, synthetic and clean.** All lines are synthetic, and both sets are small and too easy. Nothing here is a real-world error rate, and nothing is validated for patient care.
+- **Small, synthetic and clean development sets.** All 37 development and template lines are synthetic. Both sets are small and too easy. The separate extraction audit includes public drug-label text, but its labels and model runs remain incomplete. Nothing here is a real-world error rate, and nothing is validated for patient care.
 - **Not small models.** The three models are 20.9B to 31.7B parameters (13.8 to 19.4 GB on disk). They were the ones already installed. The 3 to 8B models in the catalog were not run.
 - **Unequal settings.** gpt-oss ran with thinking on its lowest setting. The others ran with thinking off. Quantization differs (MXFP4 and NVFP4).
 - **Fields not scored.** The six fields do not score route, duration, daily maximum, day of week or administration conditions. Six of the 25 lines contain one of these.
@@ -170,4 +172,4 @@ The historical documents ([docs/ORIGINAL-EVALUATION.md](docs/ORIGINAL-EVALUATION
 
 Kevin Madden, PharmD, designed the workshop, the task and the schema review. AI coding tools wrote much of the code, tests and documentation, and this revision followed a review by four model families ([docs/HOW-BUILT.md](docs/HOW-BUILT.md)).
 
-Copyright Kevin Madden. All rights reserved. Shared for viewing as portfolio work. No license is granted to use, copy or modify. The eval lines are synthetic. The audit excerpts are public openFDA label text with no patient data.
+Copyright Kevin Madden. All rights reserved. Shared for viewing as portfolio work. No license is granted to use, copy or modify. The development and template lines and the locked blind set are synthetic. The separate audit uses public openFDA label text and synthetic challenges, with no patient data.
