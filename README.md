@@ -32,7 +32,7 @@ npx playwright install chromium
 npm run capture:showcase
 ```
 
-`npm ci` installs the pinned `@playwright/test` from the lockfile. No `NODE_PATH` or sibling checkout is needed. The script starts its own Vite server on a free loopback port, writes three PNGs to `docs/media/`, and exits 1 if any of 1600x1000, 1440x900 or 390x844 scrolls or clips a panel. Set `SHOWCASE_URL` to capture a server you already run. CI runs the same check after the browser tests.
+`npm ci` installs the pinned `@playwright/test` from the lockfile. No `NODE_PATH` or sibling checkout is needed. The script starts its own Vite server on a free loopback port, writes three PNGs to `docs/media/`, and exits 1 if any of 1600x1000, 1440x900 or 390x844 scrolls or clips a panel. Set `SHOWCASE_URL` to capture a server you already run. Add `-- --out <dir>` to write the PNGs somewhere else and leave the versioned ones alone. CI runs the same check after the browser tests, with the reused Chromium, into a temp folder.
 
 ![The showcase: one fictional line, three local models, the rules parser and the copy control against the fixed answer](docs/media/showcase-1600x1000@2x.png)
 
