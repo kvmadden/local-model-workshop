@@ -37,8 +37,8 @@ export const BenchmarkStudio: React.FC = () => {
       id: 'prompt-2',
       title: 'Dictation & Prose Formatting',
       prompt: 'Clean up: "Hey team uh so basically we finished the test suite and all 34 test cases passed green ya know?"',
-      outputA: 'Subject: Project Status Update — Test Suite Completion\n\nHi team,\n\nI am pleased to inform you that our project test suite is now fully complete and verified with all 34 test cases passing green.\n\nBest regards,\nLocal Model Workshop Team',
-      outputB: 'Subject: Quality Assurance Milestone — 100% Test Suite Verification\n\nHi team,\n\nOur engineering team has completed the test verification phase. All 34 automated Playwright test cases executed with zero failures.\n\nPlease review the attached test artifact log at your convenience.\n\nSincerely,\nLocal Model Workshop Team',
+      outputA: 'Subject: Project Status Update — Test Suite Completion\n\nHi team,\n\nI am pleased to inform you that our project test suite is now fully complete and verified with all 34 test cases passing green.\n\nBest regards,\nLocal AI Model Tester Team',
+      outputB: 'Subject: Quality Assurance Milestone — 100% Test Suite Verification\n\nHi team,\n\nOur engineering team has completed the test verification phase. All 34 automated Playwright test cases executed with zero failures.\n\nPlease review the attached test artifact log at your convenience.\n\nSincerely,\nLocal AI Model Tester Team',
     },
   ];
 
