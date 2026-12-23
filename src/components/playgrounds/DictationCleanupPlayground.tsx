@@ -39,7 +39,7 @@ export const DictationCleanupPlayground: React.FC = () => {
     setTimeout(() => {
       let result = '';
       if (selectedSampleIndex === 0) {
-        result = `Polished Dictation Output:\nCleaned up formatting and removed filler words.\n\nSubject: Project Status Update — Test Suite Completion\n\nHi team,\n\nI am pleased to inform you that our project test suite is now fully complete and verified with all 15 test cases passing green.\n\nPlease let me know if you have any questions.\n\nBest regards,\nLocal Model Workshop Team`;
+        result = `Polished Dictation Output:\nCleaned up formatting and removed filler words.\n\nSubject: Project Status Update — Test Suite Completion\n\nHi team,\n\nI am pleased to inform you that our project test suite is now fully complete and verified with all 15 test cases passing green.\n\nPlease let me know if you have any questions.\n\nBest regards,\nLocal AI Model Tester Team`;
       } else if (selectedSampleIndex === 1) {
         result = `Model Catalog Design Requirements:\n- Highlight Mac RAM usage (8GB vs 16GB).\n- Display Apple Silicon performance ratings (score out of 10).\n- Ensure zero-code clarity for non-technical users.`;
       } else {
