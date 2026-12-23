@@ -28,7 +28,7 @@ test.describe('Explore, compare and chain small local models E2E Suite', () => {
 
       // Assert Branding
       const title = page.locator('[data-testid="workshop-title"]');
-      await expect(title).toHaveText(/Local Model Workshop/i);
+      await expect(title).toHaveText(/Local AI Model Tester/i);
 
       const subtitle = page.locator('[data-testid="workshop-subtitle"]');
       await expect(subtitle).toHaveText(/Explore, compare and chain small local models/i);

@@ -1,6 +1,10 @@
-# Local model workshop
+# Local AI Model Tester
 
-A browser workshop for chaining prompt steps against a model on your own Mac, plus a command-line eval that tests local models on synthetic medication instructions through the same engine.
+Local AI Model Tester lets developers chain prompts in a browser on their own Mac and compare local models using a command-line evaluation on synthetic medication instructions.
+
+[Try the interactive case study](https://kvmadden.com/projects/local-model-workshop/#try).
+
+**Run locally.** Run `npm ci` and `npm run dev`, then open the address Vite prints. The app starts in mock mode. Run `npm run eval:baselines` to score the baselines without a local model.
 
 [![CI](https://github.com/kvmadden/local-model-workshop/actions/workflows/ci.yml/badge.svg)](https://github.com/kvmadden/local-model-workshop/actions/workflows/ci.yml)
 
@@ -16,11 +20,23 @@ On 37 short, clean synthetic medication lines, three local models (20.9B to 31.7
 - **One label decided the ranking, and Kevin has ruled on it.** On 3 November 2026 he ruled that "at bedtime as needed" means no fixed schedule, as needed, at most once a day. Under that reading, gpt-oss:20b is the only model with every field right on both sets. Under the rule the gold was first written with, qwen3.8:27b would have led on disk size. Neither is a pick. Both are development results.
 - **Speed is unmeasured.** No quiet-machine run exists, so performance against the 10-second budget is unknown.
 
-**No model is chosen.** The development lines cannot separate the three models, and a rules parser does as well. A fresh blind set of 455 lines was written and locked on 4 November 2026 under [docs/FRESH-TEST-PROTOCOL.md](docs/FRESH-TEST-PROTOCOL.md) (see [eval/fresh-blind-set/LOCK-NOTE.md](eval/fresh-blind-set/LOCK-NOTE.md)). No result from it is in this repository yet, and no timing run on an idle machine exists.
+**No model is chosen yet.** The fresh blind set was locked on 3 November 2026 with 455 synthetic lines. Publication of the scored comparison is pending. See the [lock note](eval/fresh-blind-set/LOCK-NOTE.md) and [test protocol](docs/FRESH-TEST-PROTOCOL.md).
 
 ![Every field right on the two development sets, with the rules parser](docs/media/results.png)
 
-Full tables, intervals, the per-field floor, every miss, the latency facts and how the lead changes with one rule: [docs/DEVELOPMENT-RESULTS.md](docs/DEVELOPMENT-RESULTS.md).
+**See one line side by side.** Run `npm run dev` and open the address with `?showcase=1`. It shows the recorded replies to one fictional line, field by field against the fixed answer, scored in the browser by scorer v3. Switch to the bedtime ruling and the ranking flips. To redraw the captures, run this from a clean clone:
+
+```sh
+npm ci
+npx playwright install chromium
+npm run capture:showcase
+```
+
+`npm ci` installs the pinned `@playwright/test` from the lockfile. No `NODE_PATH` or sibling checkout is needed. The script starts its own Vite server on a free loopback port, writes three PNGs to `docs/media/`, and exits 1 if any of 1600x1000, 1440x900 or 390x844 scrolls or clips a panel. Set `SHOWCASE_URL` to capture a server you already run. Add `-- --out <dir>` to write the PNGs somewhere else and leave the versioned ones alone. CI runs the same check after the browser tests, with the reused Chromium, into a temp folder.
+
+![The showcase: one fictional line, three local models, the rules parser and the copy control against the fixed answer](docs/media/showcase-1600x1000@2x.png)
+
+Full tables, intervals, the per-field floor, every miss, the latency facts and the sensitivity of the pick: [docs/DEVELOPMENT-RESULTS.md](docs/DEVELOPMENT-RESULTS.md).
 
 ## The pharmacist's contribution
 
@@ -94,15 +110,24 @@ Scoring uses scorer v3 (`src/eval/sigScoreV3.ts`):
 
 The scorers that produced the committed verdicts are kept, and a test re-derives every stored verdict from the saved replies. Scorer v3 gives the same verdicts on every saved split-format reply, and the same drug and dose verdicts on every first-format reply.
 
-## The sig bench (proposed labels)
+## The sig bench
 
 A harder set for the next round, in [bench/sig-bench/](bench/sig-bench/README.md). Its state:
 
 - **120 synthetic lines** that read like e-prescriptions and pharmacy labels: tapers, daily maximums, ranges, routes and eyes or ears, durations, weekly regimens, sliding scales and split tablets. 18 of them (15%) should be sent back for clarification, not guessed.
-- **Every label is proposed, not confirmed.** Claude wrote the lines and the labels. Kevin confirms them on `bench/sig-bench/confirm.csv` before any model runs.
+- **Claude wrote the lines and the first labels.** None of them is a real prescription.
 - **Version 2 follows Kevin's review of 49 lines.** The input is shaped like an e-prescription (drug, strength, form, sig, quantity, days supply), and each label has two tiers: whether to flag the line, and the reading a careful pharmacist would act on. 22 labels are confirmed, 27 come from his notes and 71 are still proposed. What he still needs to see is in `bench/sig-bench/confirm-v2.json`.
+- **First results, on the 49 reviewed lines only.** Claude Opus 5.5 caught 18 of the 20 lines that needed a call, with one false alarm. The best local model, qwen3.8:27b, caught 16, with two false alarms. See [RESULTS-v2.md](bench/sig-bench/RESULTS-v2.md).
 - **Not blind.** The same family wrote the scorer and the rules parser, so this is development data. It does not replace the fresh blind set.
 - **Rules no longer score everything.** Against the proposed labels, the rules parser gets the six fields right on 23 of 34 clean lines and 15 of 33 hard lines the six fields can hold, and it cannot represent the other 53.
+
+### Paired model comparison and inter-rater statistics
+
+`src/lib/evalStats.ts` provides pure statistical helpers for comparing models and labelers on identical synthetic instruction sets:
+
+- **Paired exact McNemar test (`pairedMcNemarTest`, `contingencyFromPairedVerdicts`).** Evaluates two-sided exact binomial p-values and Lancaster mid-p values on discordant item pairs (`b` versus `c`) computed in log-gamma space so paired comparisons remain exact across small or large benchmark suites.
+- **Wilson score confidence intervals (`wilsonConfidenceInterval`).** Computes bounded binomial intervals that remain non-degenerate at `0%` and `100%` accuracy instead of collapsing like naive Wald intervals.
+- **Cohen's kappa and PABAK (`cohensKappa`, `cohensKappaFromPairs`).** Computes nominal inter-rater reliability (`κ`) alongside Byrt-Bishop-Carlin prevalence and bias indices and Prevalence-and-Bias-Adjusted Kappa (`PABAK`) so high-prevalence clinical agreement is not distorted by marginal skew.
 
 ## The extraction audit on public label text
 
@@ -159,4 +184,4 @@ The historical documents ([docs/ORIGINAL-EVALUATION.md](docs/ORIGINAL-EVALUATION
 
 Kevin Madden, PharmD, designed the workshop, the task and the schema review. AI coding tools wrote much of the code, tests and documentation, and this revision followed a review by four model families ([docs/HOW-BUILT.md](docs/HOW-BUILT.md)).
 
-MIT, Copyright (c) 2026 Kevin Madden. The eval lines are synthetic. The audit excerpts are public openFDA label text with no patient data.
+Copyright Kevin Madden. All rights reserved. Shared for viewing as portfolio work. No license is granted to use, copy or modify. The eval lines are synthetic. The audit excerpts are public openFDA label text with no patient data.

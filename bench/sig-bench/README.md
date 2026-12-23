@@ -15,7 +15,7 @@ The development sets are too easy to decide anything. A short rules parser gets 
 - split tablets, liquids, insulin sliding scales written out in full
 - 18 lines (15%) where the right answer is to ask the prescriber, not to guess
 
-It is the "sig bench" for a pharmacist-in-the-loop eval lab. Models run on it only after Kevin confirms the labels, on an idle machine.
+It is the "sig bench" for a pharmacist-in-the-loop eval lab. The first model results are in [RESULTS-v2.md](RESULTS-v2.md). They count only on the 49 lines Kevin reviewed, and they ran on a shared machine, so they say nothing about speed.
 
 ## How it relates to the fresh blind set
 

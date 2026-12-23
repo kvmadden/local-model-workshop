@@ -43,7 +43,7 @@ export const DictationCleanupPlayground: React.FC = () => {
       } else if (selectedSampleIndex === 1) {
         result = `Model Catalog Design Requirements:\n- Highlight Mac RAM usage (8GB vs 16GB).\n- Display Apple Silicon performance ratings (score out of 10).\n- Ensure zero-code clarity for non-technical users.`;
       } else {
-        result = `Feature Release Announcement:\nWe are excited to launch the new Zero-Code Local Model Workshop! Designed specifically for Apple Silicon Macs, this release features zero code blocks, zero JSON configs, and zero complex syntax.`;
+        result = `Feature Release Announcement:\nWe are excited to launch the new Zero-Code Local AI Model Tester! Designed specifically for Apple Silicon Macs, this release features zero code blocks, zero JSON configs, and zero complex syntax.`;
       }
 
       if (removeFillerWords) {

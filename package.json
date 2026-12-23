@@ -27,7 +27,8 @@
     "bench:sig:v2:run": "vite-node scripts/sig-bench-v2-run.ts --",
     "bench:sig:v2:report": "vite-node scripts/sig-bench-v2-report.ts --",
     "rx:heldout": "vite-node scripts/rx-heldout-build.ts --",
-    "rx": "vite-node scripts/rx-intake.ts --"
+    "rx": "vite-node scripts/rx-intake.ts --",
+    "capture:showcase": "node scripts/capture-showcase.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.344.0",
@@ -35,7 +36,7 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.40.0",
+    "@playwright/test": "1.62.1",
     "@types/node": "^20.11.0",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
@@ -51,5 +52,5 @@
   "overrides": {
     "nanoid": "^3.3.18"
   },
-  "license": "MIT"
+  "license": "UNLICENSED"
 }
