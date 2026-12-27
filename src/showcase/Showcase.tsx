@@ -223,7 +223,7 @@ export function Showcase() {
 
           {!showAll && (
             <>
-              <div className="grid grid-cols-6 gap-3 flex-1 min-h-0">
+              <div data-testid="showcase-cards" className="grid grid-cols-6 gap-3 flex-1 min-h-0">
                 <div className="[container-type:inline-size] rounded-2xl bg-indigo-950/60 border border-indigo-800/60 p-4 xl:p-5 flex flex-col justify-between min-w-0">
                   <div>
                     <div className="flex items-center gap-2 text-sm font-bold text-indigo-200">
@@ -283,7 +283,7 @@ export function Showcase() {
                   );
                 })}
               </div>
-              <p className="shrink-0 px-5 text-xs text-slate-500">
+              <p data-testid="showcase-note" className="shrink-0 px-5 text-xs text-slate-500">
                 Echo control, which repeats the prompt back, gets <span className="font-mono text-rose-300">0/25 · 0/12</span>. Temperature 0, JSON schema, recorded runs only.
               </p>
             </>
@@ -343,7 +343,7 @@ export function Showcase() {
             </span>
             <span className={`font-mono text-[15px] font-semibold ${gold[focus].empty ? 'italic text-indigo-300/70' : 'text-indigo-100'}`}>{gold[focus].text}</span>
           </div>
-          <ul className="flex-1 min-h-0 flex flex-col justify-center gap-2">
+          <ul data-testid="showcase-phone-cards" className="flex-1 min-h-0 flex flex-col justify-center gap-2">
             {COLUMN_READERS.map((r) => {
               const s = scored.get(r.key)!;
               const ok = s.marks[focus];
@@ -363,7 +363,7 @@ export function Showcase() {
         </div>
       </main>
 
-      <p className="lg:hidden shrink-0 text-center text-[11px] text-slate-500">Development data · no model chosen · not for patient care</p>
+      <p data-testid="showcase-phone-note" className="lg:hidden shrink-0 text-center text-[11px] text-slate-500">Development data · no model chosen · not for patient care</p>
     </div>
   );
 }

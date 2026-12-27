@@ -3,12 +3,13 @@
 // The script starts its own Vite server on a free loopback port and stops it when done.
 // SHOWCASE_URL points it at a server you already run instead. `--out <dir>` writes the PNGs
 // somewhere else, so a check run (CI, a proof) leaves the versioned captures alone.
-// Fails if any viewport scrolls sideways or, at the sizes that must fit on one screen, scrolls down.
+// Check scrolling, clipping and card overlap with the footer note.
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { createServer as createNetServer } from 'node:net';
 import { join } from 'node:path';
 import { createServer } from 'vite';
+import { measureShowcaseFit } from './showcase-fit.mjs';
 
 // Vite reads port 0 as "use the default", so ask the OS for a free loopback port first.
 const freePort = () => new Promise((resolve, reject) => {
@@ -45,22 +46,13 @@ try {
     const page = await context.newPage();
     await page.goto(base, { waitUntil: 'networkidle' });
     await page.getByTestId('showcase').waitFor();
-    const m = await page.evaluate(() => {
-      // Clipped panels count too: an overflow-hidden panel can hide content without page scroll.
-      const clipped = [...document.querySelectorAll('[data-testid="showcase"] *')].filter((el) => {
-        const s = getComputedStyle(el);
-        return s.display !== 'none' && /hidden|auto|scroll/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1 && !/truncate|line-clamp/.test(el.className);
-      }).length;
-      return {
-        scrollWidth: document.documentElement.scrollWidth,
-        innerWidth: window.innerWidth,
-        scrollHeight: document.documentElement.scrollHeight,
-        innerHeight: window.innerHeight,
-        clipped,
-      };
-    });
+    const m = await page.evaluate(measureShowcaseFit);
     const sideways = m.scrollWidth > m.innerWidth;
     const down = shot.fitHeight && (m.scrollHeight > m.innerHeight || m.clipped > 0);
+    if (m.overlappingCards.length) {
+      console.error(`${shot.width}x${shot.height} footer note overlaps ${m.overlappingCards.join(', ')}`);
+      failed = true;
+    }
     if (sideways || down) failed = true;
     await page.screenshot({ path: shot.file });
     console.log(`${shot.file}  scrollWidth ${m.scrollWidth} <= ${m.innerWidth}: ${!sideways}  scrollHeight ${m.scrollHeight} <= ${m.innerHeight}: ${m.scrollHeight <= m.innerHeight}  clipped panels ${m.clipped}`);
@@ -71,6 +63,6 @@ try {
   await server?.close();
 }
 if (failed) {
-  console.error('A viewport scrolls or clips its content.');
+  console.error('A viewport scrolls, clips a panel or has cards overlapping the footer note.');
   process.exit(1);
 }
