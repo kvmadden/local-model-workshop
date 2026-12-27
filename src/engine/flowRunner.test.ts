@@ -178,25 +178,33 @@ describe('FlowRunner — Asynchronous Execution Engine Suite', () => {
 
   describe('5. Latency & Token Metrics Tracking', () => {
     it('calculates step and flow latency, character count, and estimated tokens', async () => {
-      const flow = createDefaultFlow('metrics-flow', 'Metrics Flow', 'Hello World');
-      const step1 = createDefaultStep('s1', 'Step 1', 'Prompt: {{input}}'); // Prompt length = 19
-      step1.modelConfig = {
-        ...step1.modelConfig,
-        mockPattern: 'custom',
-        mockCustomResponse: '1234567890123456', // Output length = 16
-        mockLatencyMs: 50,
-      };
+      vi.useFakeTimers();
+      try {
+        const flow = createDefaultFlow('metrics-flow', 'Metrics Flow', 'Hello World');
+        const step1 = createDefaultStep('s1', 'Step 1', 'Prompt: {{input}}'); // Prompt length = 19
+        step1.modelConfig = {
+          ...step1.modelConfig,
+          mockPattern: 'custom',
+          mockCustomResponse: '1234567890123456', // Output length = 16
+          mockLatencyMs: 50,
+        };
 
-      flow.steps = [step1];
+        flow.steps = [step1];
 
-      const result = await runFlow(flow);
+        const resultPromise = runFlow(flow);
+        await vi.advanceTimersByTimeAsync(50);
+        const result = await resultPromise;
 
-      expect(result.flow.steps[0].latencyMs).toBeGreaterThanOrEqual(50);
-      expect(result.metrics.totalPromptCharCount).toBe(19);
-      expect(result.metrics.totalOutputCharCount).toBe(16);
-      expect(result.metrics.totalEstimatedTokens).toBe(
-        Math.ceil(19 / 4) + Math.ceil(16 / 4) // 5 + 4 = 9
-      );
+        expect(result.flow.steps[0].latencyMs).toBe(50);
+        expect(result.metrics.totalLatencyMs).toBe(50);
+        expect(result.metrics.totalPromptCharCount).toBe(19);
+        expect(result.metrics.totalOutputCharCount).toBe(16);
+        expect(result.metrics.totalEstimatedTokens).toBe(
+          Math.ceil(19 / 4) + Math.ceil(16 / 4) // 5 + 4 = 9
+        );
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
