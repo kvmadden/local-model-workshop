@@ -1,10 +1,12 @@
-import { describe, it, expect } from 'vitest';
+// @vitest-environment node
+import { afterAll, beforeAll, describe, it, expect } from 'vitest';
+import { build } from 'vite';
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { runBaseline } from './sigBaselines';
 import {
@@ -71,9 +73,30 @@ describe('eval harness helpers', () => {
   });
 });
 
-describe('eval CLI', () => {
-  const cli = (args: string[]) => spawnSync(process.execPath, ['node_modules/vite-node/vite-node.mjs', 'scripts/eval-sig.ts', '--', ...args], { encoding: 'utf8', env: { PATH: process.env.PATH } });
+// Run the shipped vite-node entry for the offline baseline. For the other
+// invocations, compile the same entry once per file. Each case still gets a
+// fresh process, argv, environment, signals and exit code.
+const entry = 'scripts/eval-sig.ts';
+let cliDir: string;
+beforeAll(async () => {
+  cliDir = mkdtempSync(join(tmpdir(), 'eval-cli-build-'));
+  await build({
+    configFile: false, envFile: false, publicDir: false, logLevel: 'error',
+    // The CLI resolves its fixtures and hashes its sources from scripts/.
+    define: { __dirname: JSON.stringify(resolve('scripts')) },
+    build: {
+      ssr: entry, outDir: cliDir, emptyOutDir: false, minify: false,
+      rollupOptions: { output: { format: 'cjs', entryFileNames: 'eval-sig.cjs' } },
+    },
+  });
+});
+afterAll(() => {
+  if (cliDir) rmSync(cliDir, { recursive: true, force: true });
+});
+const compiledArgs = (args: string[]) => [join(cliDir, 'eval-sig.cjs'), '--', ...args];
+const cli = (args: string[]) => spawnSync(process.execPath, compiledArgs(args), { encoding: 'utf8', env: { PATH: process.env.PATH } });
 
+describe('eval CLI', () => {
   it('prints help, and rejects unknown options', () => {
     const help = cli(['--help']);
     expect(help.status).toBe(0);
@@ -87,7 +110,9 @@ describe('eval CLI', () => {
     const base = mkdtempSync(join(tmpdir(), 'eval-cli-'));
     const out = join(base, 'run');
     try {
-      const first = cli(['--baselines-only', '--out', out]);
+      const first = spawnSync(process.execPath, ['node_modules/vite-node/vite-node.mjs', entry, '--', '--baselines-only', '--out', out], {
+        encoding: 'utf8', env: { PATH: process.env.PATH },
+      });
       expect(first.status, first.stderr).toBe(0);
       const summary = JSON.parse(readFileSync(join(out, 'summary.json'), 'utf8'));
       expect(summary.suite.status).toMatch(/development data/);
@@ -97,6 +122,18 @@ describe('eval CLI', () => {
       expect(rules.counts.allCorrect).toBe(25);
       expect(rules.unreadLines.map((u: { id: string }) => u.id)).toEqual(['s04', 's05', 's10', 's12', 's13', 's19']);
       const before = readdirSync(out).map((f) => [f, readFileSync(join(out, f), 'utf8')]);
+
+      // Keep the fast path honest against the shipped command, including the
+      // exact inputs, scores and raw rows. Timestamps and output paths vary.
+      const compiledOut = join(base, 'compiled');
+      const compiled = cli(['--baselines-only', '--out', compiledOut]);
+      expect(compiled.status, compiled.stderr).toBe(0);
+      const replay = JSON.parse(readFileSync(join(compiledOut, 'summary.json'), 'utf8'));
+      expect(replay.hashes).toEqual(summary.hashes);
+      expect(replay.results).toEqual(summary.results);
+      for (const [name, bytes] of before) {
+        if (name.endsWith('.jsonl')) expect(readFileSync(join(compiledOut, name), 'utf8')).toBe(bytes);
+      }
 
       const again = cli(['--baselines-only', '--out', out]);
       expect(again.status).toBe(1);
@@ -185,7 +222,7 @@ describe('eval CLI against a fake local Ollama', () => {
   type Seen = { route: string; body: any };
   const runCli = (args: string[], env: Record<string, string> = {}, onSpawn?: (child: ReturnType<typeof spawn>) => void) =>
     new Promise<{ status: number | null; stdout: string; stderr: string }>((resolve) => {
-      const child = spawn(process.execPath, ['node_modules/vite-node/vite-node.mjs', 'scripts/eval-sig.ts', '--', ...args], { env: { PATH: process.env.PATH ?? '', ...env } });
+      const child = spawn(process.execPath, compiledArgs(args), { env: { PATH: process.env.PATH ?? '', ...env } });
       onSpawn?.(child);
       let stdout = '';
       let stderr = '';
@@ -320,7 +357,7 @@ describe('eval CLI against a fake local Ollama', () => {
         timedRequests++;
         if (timedRequests < 2) return undefined;
         // The second timed request never answers. Interrupt the run while it waits.
-        setTimeout(() => child?.kill('SIGINT'), 200);
+        child?.kill('SIGINT');
         return 'hang';
       },
     });
@@ -373,13 +410,13 @@ describe('eval CLI against a fake local Ollama', () => {
       const file = join(base, 'suite.json');
       writeFileSync(file, JSON.stringify({ status: 'test fixture', conventions: { bedtimeAsNeeded: 'no-schedule' }, cases: [{ id: 'b1', input: line, gold }] }));
       const out = join(base, 'run');
-      const r = spawnSync(process.execPath, ['node_modules/vite-node/vite-node.mjs', 'scripts/eval-sig.ts', '--', '--baselines-only', '--suite', file, '--out', out], { encoding: 'utf8', env: { PATH: process.env.PATH } });
+      const r = cli(['--baselines-only', '--suite', file, '--out', out]);
       expect(r.status, r.stderr).toBe(0);
       const summary = JSON.parse(readFileSync(join(out, 'summary.json'), 'utf8'));
       expect(summary.conventions).toEqual({ rulesBaselineBedtimeAsNeeded: 'no-schedule' });
       expect(summary.results.find((x: { label: string }) => x.label === 'baseline: rules').counts.allCorrect).toBe(1);
       writeFileSync(file, JSON.stringify({ conventions: { bedtimeAsNeeded: 'sometimes' }, cases: [{ id: 'b1', input: line, gold }] }));
-      const bad = spawnSync(process.execPath, ['node_modules/vite-node/vite-node.mjs', 'scripts/eval-sig.ts', '--', '--baselines-only', '--suite', file, '--out', join(base, 'bad')], { encoding: 'utf8', env: { PATH: process.env.PATH } });
+      const bad = cli(['--baselines-only', '--suite', file, '--out', join(base, 'bad')]);
       expect(bad.status).not.toBe(0);
       expect(bad.stderr).toMatch(/once-daily or no-schedule/);
     } finally {
@@ -394,7 +431,7 @@ describe('eval CLI against a fake local Ollama', () => {
       const file = join(base, 'suite.json');
       writeFileSync(file, JSON.stringify({ cases: [{ id: 'u1', input: 'Examplamine 1 tsp by mouth once daily', gold }] }));
       const out = join(base, 'run');
-      const r = spawnSync(process.execPath, ['node_modules/vite-node/vite-node.mjs', 'scripts/eval-sig.ts', '--', '--baselines-only', '--suite', file, '--out', out], { encoding: 'utf8', env: { PATH: process.env.PATH } });
+      const r = cli(['--baselines-only', '--suite', file, '--out', out]);
       expect(r.status).not.toBe(0);
       expect(r.stderr).toMatch(/Gold u1 has dose unit "tsp"/);
       expect(existsSync(out)).toBe(false);
@@ -407,7 +444,7 @@ describe('eval CLI against a fake local Ollama', () => {
     const base = mkdtempSync(join(tmpdir(), 'eval-r2-'));
     try {
       const out = join(base, 'run');
-      const r = spawnSync(process.execPath, ['node_modules/vite-node/vite-node.mjs', 'scripts/eval-sig.ts', '--', '--baselines-only', '--out', out], { encoding: 'utf8', env: { PATH: process.env.PATH } });
+      const r = cli(['--baselines-only', '--out', out]);
       expect(r.status, r.stderr).toBe(0);
       const hashed = Object.keys(JSON.parse(readFileSync(join(out, 'summary.json'), 'utf8')).hashes);
       for (const f of ['src/engine/mockEndpoint.ts', 'src/engine/flowRunner.ts', 'src/engine/templateResolver.ts', 'src/eval/sigBaselines.ts', 'src/types/flow.ts']) expect(hashed, f).toContain(f);
